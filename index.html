@@ -6,7 +6,7 @@
 <title>Dosan Pocha Menu</title>
 <meta name="description" content="Restaurant menu for Dosan Pocha, a Korean pub, in English, Japanese and Chinese. A guest picks a language at the top and scrolls through food and drink sections with Korean names, short descriptions, spice marks and prices in won. Dark page with white text and gold accents, made for phones.">
 <style>
-:root{--bg:#0b0b0b;--panel:#151515;--line:#2c2c2c;--text:#f4f1ea;--dim:#a8a297;--gold:#e8c27a;--red:#ff6b57}
+:root{--bg:#0b0b0b;--panel:#151515;--line:#2c2c2c;--text:#f4f1ea;--dim:#bdb7ab;--gold:#e8c27a;--red:#ff6b57}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR","Noto Sans JP","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;-webkit-text-size-adjust:100%}
@@ -51,17 +51,20 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 <style>
 .note{margin:6px 0 0;color:var(--dim);font-size:13px}
-.star{color:var(--gold);font-size:13px}
-.hot{font-size:13px;letter-spacing:-1px;white-space:nowrap;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.star{color:var(--gold);font-size:13px;white-space:nowrap}
+.hl{color:var(--red);font-size:13px;white-space:nowrap}
+.hot{font-size:13px;letter-spacing:0;white-space:nowrap;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 section{padding-top:30px}
 h2{margin:0 0 6px;font-size:13px;color:var(--gold);letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--line)}
 h3{margin:20px 0 2px;font-size:11px;letter-spacing:.16em;color:var(--dim);font-weight:600}
 .sn{margin:8px 0 0;color:var(--dim);font-size:13px}
-.item{display:grid;grid-template-columns:1fr auto;column-gap:16px;padding:11px 0}
-.t{font-size:16px;font-weight:600}
-.p{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.k{grid-column:1/-1;margin-top:1px;color:var(--dim);font-size:13px}
-.item.s{padding:8px 0}.item.s .t{font-weight:500}
+.item{display:grid;grid-template-columns:1fr auto;column-gap:16px;padding:14px 0;border-bottom:1px solid #222}
+.t{font-size:17px;font-weight:600}
+.p{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.m{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:7px}
+.ko{font-size:14px;color:var(--text);border:1px solid #5a5a5a;border-radius:8px;padding:2px 8px}
+.k{grid-column:1/-1;margin-top:6px;color:var(--dim);font-size:14px;line-height:1.5}
+.item.s{padding:11px 0}.item.s .t,.item.s .p{font-size:16px;font-weight:500}
 footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
 </style>
 <p class="note" id="note"></p>
@@ -192,12 +195,13 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function row(it,small){
   const i=I[lang];let d=it[i+1];if(d==="@each")d=UI[lang].each;
-  return `<div class="item${small?" s":""}"><div class="t">${esc(it[i])}${it[2]?' <span class="star" aria-label="'+UI[lang].best+'">★</span>':""}${it[3]?' <span class="hot" aria-label="'+UI[lang]["hot"+it[3]]+'">'+"🌶️".repeat(it[3])+"</span>":""}</div><div class="p">${it[1].toLocaleString("en-US")}</div><div class="k"><span lang="ko">${esc(it[0])}</span>${d?" · "+esc(d):""}</div></div>`;
+  const mk=(it[2]?`<span class="star">★ ${esc(UI[lang].best)}</span>`:"")+(it[3]?`<span class="hl"><span class="hot">${"🌶️".repeat(it[3])}</span> ${esc(UI[lang]["hot"+it[3]])}</span>`:"");
+  return `<div class="item${small?" s":""}"><div class="t">${esc(it[i])}</div><div class="p">${it[1].toLocaleString("en-US")}</div><div class="m"><span class="ko" lang="ko">${esc(it[0])}</span>${mk}</div>${d?`<div class="k">${esc(d)}</div>`:""}</div>`;
 }
 function render(){
   const u=UI[lang];
   document.documentElement.lang=lang==="zh"?"zh-Hans":lang;
-  $("note").innerHTML=`${esc(u.note)}<br><span class="star">★</span> ${esc(u.best)} &nbsp; <span class="hot">🌶️</span> ${esc(u.hot)} &nbsp; ${esc(u.won)}`;
+  $("note").innerHTML=`${esc(u.note)}<br>${esc(u.won)}`;
   $("foot").textContent=u.foot;$("tabFood").textContent=u.food;$("tabDrink").textContent=u.drink;
   $("menu").innerHTML=MENU.filter(s=>DRINK.includes(s.id)===(tab==="drink")).map(s=>`<section id="${s.id}"><h2>${esc(s[lang])}</h2>${s.sub?`<p class="sn">${esc(s.sub[lang])}</p>`:""}${s.groups?s.groups.map(g=>`<h3>${g[0].toUpperCase()}</h3>${g[1].map(it=>row(it,1)).join("")}`).join(""):s.items.map(it=>row(it,s.small)).join("")}</section>`).join("");
   document.querySelectorAll(".langs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
