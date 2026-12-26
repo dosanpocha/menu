@@ -70,6 +70,27 @@ h3{margin:20px 0 2px;font-size:11px;letter-spacing:.16em;color:var(--dim);font-w
 .ko{font-size:14px;color:var(--text);border:1px solid #5a5a5a;border-radius:8px;padding:2px 8px}
 .k{grid-column:1/-1;margin-top:6px;color:var(--dim);font-size:14px;line-height:1.5}
 .item.s{padding:11px 0}.item.s .t,.item.s .p{font-size:16px;font-weight:500}
+.item{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.item>*{position:relative}
+.item[aria-pressed=true]{border-color:transparent}
+.item[aria-pressed=true]::before{content:"";position:absolute;inset:3px -10px;border:2px solid var(--gold);border-radius:12px;background:#33290f}
+.item[aria-pressed=true] .t::before{content:"";display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:-3px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2317120a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 10.5l3 3 6-7'/%3E%3C/svg%3E")}
+.item[aria-pressed=true] .ko{background:var(--gold);border-color:var(--gold);color:#17120a;font-weight:700}
+.item:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+.show{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;width:min(604px,calc(100% - 36px));min-height:54px;border:0;border-radius:14px;background:var(--gold);color:#17120a;font:inherit;font-size:17px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.7);cursor:pointer}
+.show[hidden]{display:none}
+body.has .wrap{padding-bottom:110px}
+.staff{width:100%;max-width:640px;max-height:100dvh;height:100dvh;margin:0 auto;padding:22px 18px;border:0;background:#fff;color:#111;overflow:auto}
+.staff::backdrop{background:#000}
+.staff h3{margin:0;color:#111;font-size:22px;letter-spacing:0;font-weight:700}
+.staff p{margin:4px 0 12px;color:#555;font-size:14px}
+.staff ul{list-style:none;margin:0;padding:0;border-top:2px solid #111}
+.staff li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:14px 0;border-bottom:1px solid #ccc}
+.staff li b{font-size:25px;line-height:1.3}.staff li i{font-style:normal;font-size:18px;font-weight:600;line-height:1.9;font-variant-numeric:tabular-nums}
+.staff li span{grid-column:1/-1;color:#555;font-size:14px}
+.staff div{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:20px}
+.staff button{min-height:52px;border:1px solid #111;border-radius:12px;background:#fff;color:#111;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.staff button:last-child{background:#111;color:#fff}
 footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
 </style>
 <p class="note" id="note"></p>
@@ -77,12 +98,15 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
 <footer id="foot"></footer>
 </div>
 
+<button type="button" class="show" id="show" hidden></button>
+<dialog class="staff" id="staff"></dialog>
+
 <script>
 // item: [korean, price(won), star, spice 0-3, en, enDesc, ja, jaDesc, zh, zhDesc]
 const UI={
- en:{note:"To order, show the Korean name to our staff.",best:"Popular",hot:"Spicy (more = hotter)",hot1:"A little spicy",hot2:"Spicy",hot3:"Very spicy",foot:"Prices are in Korean won (₩). Please tell our staff about any food allergies.",each:"Per skewer",food:"Food",drink:"Drinks",won:"Prices in Korean won (₩)"},
- ja:{note:"ご注文の際は、韓国語のメニュー名をスタッフにお見せください。",best:"人気",hot:"辛さ（多いほど辛い）",hot1:"ピリ辛",hot2:"辛口",hot3:"激辛",foot:"価格は韓国ウォン（₩）です。食物アレルギーのある方はスタッフにお知らせください。",each:"1本あたり",food:"フード",drink:"ドリンク",won:"価格は韓国ウォン（₩）"},
- zh:{note:"点餐时，请把韩文菜名出示给店员。",best:"人气",hot:"辣度（越多越辣）",hot1:"微辣",hot2:"中辣",hot3:"特辣",foot:"价格单位为韩元（₩）。如有食物过敏，请告知店员。",each:"按串计价",food:"菜品",drink:"酒水",won:"价格单位：韩元（₩）"}
+ en:{note:"Tap the items you want, then show the list to our staff.",show:"Show to staff",yet:"Please show this screen to our staff. Nothing has been ordered yet.",close:"Back to menu",clear:"Clear all",best:"Popular",hot:"Spicy (more = hotter)",hot1:"A little spicy",hot2:"Spicy",hot3:"Very spicy",foot:"Prices are in Korean won (₩). Please tell our staff about any food allergies.",each:"Per skewer",food:"Food",drink:"Drinks",won:"Prices in Korean won (₩)"},
+ ja:{note:"ご希望のメニューをタップして、リストをスタッフにお見せください。",show:"スタッフに見せる",yet:"まだ注文されていません。この画面をスタッフに見せてご注文ください。",close:"メニューに戻る",clear:"すべて解除",best:"人気",hot:"辛さ（多いほど辛い）",hot1:"ピリ辛",hot2:"辛口",hot3:"激辛",foot:"価格は韓国ウォン（₩）です。食物アレルギーのある方はスタッフにお知らせください。",each:"1本あたり",food:"フード",drink:"ドリンク",won:"価格は韓国ウォン（₩）"},
+ zh:{note:"点选想要的菜品或酒水，然后把清单出示给店员。",show:"给店员看",yet:"请把此页面出示给店员。目前尚未下单。",close:"返回菜单",clear:"清空已选",best:"人气",hot:"辣度（越多越辣）",hot1:"微辣",hot2:"中辣",hot3:"特辣",foot:"价格单位为韩元（₩）。如有食物过敏，请告知店员。",each:"按串计价",food:"菜品",drink:"酒水",won:"价格单位：韩元（₩）"}
 };
 const MENU=[
 {id:"stews",en:"Stews & Hot Pots",ja:"鍋・スープ",zh:"汤锅",items:[
@@ -193,6 +217,7 @@ const MENU=[
 ["발렌타인 10y",90000,0,0,"Ballantine's 10","","バランタイン 10年","","百龄坛 10年",""]]]
 ]}
 ];
+const picked=new Set();
 const I={en:4,ja:6,zh:8};
 const GL={"Champagne":{"en":"Sparkling & Champagne","ja":"スパークリング・シャンパン","zh":"香槟·起泡酒"},"Tequila":{"en":"Tequila","ja":"テキーラ","zh":"龙舌兰"},"Whiskey":{"en":"Whisky","ja":"ウイスキー","zh":"威士忌"}};
 const DRINK=["soju","highball","bottles"];
@@ -202,7 +227,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 function row(it,small){
   const i=I[lang];let d=it[i+1];if(d==="@each")d=UI[lang].each;
   const mk=(it[2]?`<span class="star">★ ${esc(UI[lang].best)}</span>`:"")+(it[3]?`<span class="hl"><span class="hot">${"🌶️".repeat(it[3])}</span> ${esc(UI[lang]["hot"+it[3]])}</span>`:"");
-  return `<div class="item${small?" s":""}"><div class="t">${esc(it[i])}</div><div class="p">${it[1].toLocaleString("en-US")}</div><div class="m"><span class="ko" lang="ko">${esc(it[0])}</span>${mk}</div>${d?`<div class="k">${esc(d)}</div>`:""}</div>`;
+  return `<div class="item${small?" s":""}" role="button" tabindex="0" data-ko="${esc(it[0])}" aria-pressed="${picked.has(it[0])}"><div class="t">${esc(it[i])}</div><div class="p">${it[1].toLocaleString("en-US")}</div><div class="m"><span class="ko" lang="ko">${esc(it[0])}</span>${mk}</div>${d?`<div class="k">${esc(d)}</div>`:""}</div>`;
 }
 function render(){
   const u=UI[lang];
@@ -212,7 +237,7 @@ function render(){
   $("menu").innerHTML=MENU.filter(s=>DRINK.includes(s.id)===(tab==="drink")).map(s=>`<section id="${s.id}"><h2>${esc(s[lang])}</h2>${s.sub?`<p class="sn">${esc(s.sub[lang])}</p>`:""}${s.groups?s.groups.map(g=>`<h3>${esc(GL[g[0]][lang].toUpperCase())}</h3>${g[1].map(it=>row(it,1)).join("")}`).join(""):s.items.map(it=>row(it,s.small)).join("")}</section>`).join("");
   document.querySelectorAll(".langs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
-  drawNav();
+  drawNav();drawPick();
 }
 let saved=null;try{saved=localStorage.getItem("dosan-lang")}catch(e){}
 const nav=(navigator.language||"en").toLowerCase();
@@ -250,6 +275,24 @@ function go(id){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
 addEventListener("scroll",()=>requestAnimationFrame(spy),{passive:true});
 addEventListener("resize",measure);
+// ---- tap to mark, then show the Korean list to staff (nothing is sent) ----
+const ALL=MENU.flatMap(s=>s.groups?s.groups.flatMap(g=>g[1]):s.items);
+function drawPick(){
+  $("show").hidden=!picked.size;$("show").textContent=`${UI[lang].show} (${picked.size})`;
+  document.body.classList.toggle("has",picked.size>0);
+}
+function toggle(el){
+  const k=el.dataset.ko;picked.has(k)?picked.delete(k):picked.add(k);
+  el.setAttribute("aria-pressed",picked.has(k));drawPick();
+}
+$("menu").addEventListener("click",e=>{const el=e.target.closest(".item");if(el)toggle(el)});
+$("menu").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".item")){e.preventDefault();toggle(e.target)}});
+$("show").addEventListener("click",()=>{
+  const u=UI[lang];
+  $("staff").innerHTML=`<h3 lang="ko">손님이 고른 메뉴 ${picked.size}개</h3><p>${esc(u.yet)}</p><ul>${ALL.filter(it=>picked.has(it[0])).map(it=>`<li><b lang="ko">${esc(it[0])}</b><i>${it[1].toLocaleString("en-US")}</i><span>${esc(it[I[lang]])}</span></li>`).join("")}</ul><div><button type="button" data-a="clear">${esc(u.clear)}</button><button type="button" data-a="close">${esc(u.close)}</button></div>`;
+  $("staff").showModal();
+});
+$("staff").addEventListener("click",e=>{const a=e.target.dataset.a;if(!a)return;if(a==="clear"){picked.clear();render()}$("staff").close()});
 render();
 </script>
 </body>
