@@ -28,6 +28,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tabs button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--dim);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#17120a}
+section{scroll-margin-top:var(--off,130px)}
+.jump{display:flex;overflow-x:auto;scrollbar-width:none;margin:6px -18px -10px;padding:0 12px;border-bottom:1px solid var(--line)}
+.jump::-webkit-scrollbar{display:none}
+.jump button{flex:1 0 auto;min-height:54px;padding:6px 3px;line-height:1.25;border:0;border-bottom:3px solid transparent;background:none;color:var(--dim);font-family:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
+.jump button[aria-current=true]{color:var(--text);border-color:var(--gold)}
+.jump button:focus-visible{outline-offset:-3px}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 <div class="wrap">
@@ -47,6 +53,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
     <button type="button" role="tab" data-tab="food" aria-selected="true" id="tabFood"></button>
     <button type="button" role="tab" data-tab="drink" aria-selected="false" id="tabDrink"></button>
   </div>
+  <nav class="jump" id="jump" aria-label="Sections"></nav>
 </div>
 
 <style>
@@ -75,93 +82,93 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
 <script>
 // item: [korean, price(won), star, spice 0-3, en, enDesc, ja, jaDesc, zh, zhDesc]
 const UI={
- en:{note:"To order, show the Korean name to our staff.",best:"Popular",hot:"Spicy (more = hotter)",hot1:"A little spicy",hot2:"Spicy",hot3:"Very spicy",foot:"Prices are in Korean won (₩). Please tell our staff about any food allergies.",each:"Price per skewer",food:"Food",drink:"Drinks",won:"Prices in ₩ (KRW)"},
- ja:{note:"ご注文の際は、韓国語のメニュー名をスタッフにお見せください。",best:"人気",hot:"辛さ（多いほど辛い）",hot1:"ピリ辛",hot2:"辛口",hot3:"激辛",foot:"価格は韓国ウォン（₩）です。食物アレルギーのある方はスタッフにお知らせください。",each:"1本の価格",food:"フード",drink:"ドリンク",won:"価格は₩（ウォン）"},
- zh:{note:"点餐时，请把韩文菜名出示给店员。",best:"人气",hot:"辣度（越多越辣）",hot1:"微辣",hot2:"中辣",hot3:"特辣",foot:"价格单位为韩元（₩）。如有食物过敏，请告知店员。",each:"每串价格",food:"菜品",drink:"酒水",won:"价格单位：₩（韩元）"}
+ en:{note:"To order, show the Korean name to our staff.",best:"Popular",hot:"Spicy (more = hotter)",hot1:"A little spicy",hot2:"Spicy",hot3:"Very spicy",foot:"Prices are in Korean won (₩). Please tell our staff about any food allergies.",each:"Per skewer",food:"Food",drink:"Drinks",won:"Prices in Korean won (₩)"},
+ ja:{note:"ご注文の際は、韓国語のメニュー名をスタッフにお見せください。",best:"人気",hot:"辛さ（多いほど辛い）",hot1:"ピリ辛",hot2:"辛口",hot3:"激辛",foot:"価格は韓国ウォン（₩）です。食物アレルギーのある方はスタッフにお知らせください。",each:"1本あたり",food:"フード",drink:"ドリンク",won:"価格は韓国ウォン（₩）"},
+ zh:{note:"点餐时，请把韩文菜名出示给店员。",best:"人气",hot:"辣度（越多越辣）",hot1:"微辣",hot2:"中辣",hot3:"特辣",foot:"价格单位为韩元（₩）。如有食物过敏，请告知店员。",each:"按串计价",food:"菜品",drink:"酒水",won:"价格单位：韩元（₩）"}
 };
 const MENU=[
 {id:"stews",en:"Stews & Hot Pots",ja:"鍋・スープ",zh:"汤锅",items:[
-["대창 곱도리탕",35000,1,2,"Spicy Chicken & Beef Intestine Stew","Chicken and Hanwoo beef intestine in spicy gochujang sauce, with glass noodles","牛ホルモンと鶏肉の辛口鍋","鶏肉と韓牛テッチャン（大腸）のコチュジャン煮込み。春雨入り","牛大肠辣炖鸡","鸡肉和韩牛大肠，辣椒酱炖煮，配宽粉"],
-["통삼겹 김치찜",34000,1,1,"Braised Pork Belly with Kimchi","Thick-cut pork belly slow-braised with kimchi and tofu","豚バラ肉のキムチ煮込み","厚切りの豚バラ肉をキムチ・豆腐と一緒にじっくり煮込みました","泡菜炖五花肉","厚切五花肉与泡菜、豆腐慢炖"],
-["해물뚝배기",34000,1,2,"Spicy Seafood Hot Pot","Assorted seafood in a spicy broth, served in an earthenware pot","海鮮の辛口土鍋煮込み","いろいろな海鮮を辛いスープで煮込み、土鍋でお出しします","辣味海鲜砂锅","多种海鲜，辣汤炖煮，砂锅上桌"],
-["게살 계란누룽지탕",29000,1,0,"Crab Egg Drop Soup with Crispy Rice","Thick, savory soup with crab meat and egg, served with crispy scorched rice","カニと卵のおこげスープ","カニ身とふんわり卵のとろみスープに、揚げたおこげを合わせました","蟹肉蛋花锅巴汤","蟹肉蛋花浓汤，配炸得酥脆的锅巴"],
-["스지전골",32000,1,0,"Beef Tendon Hot Pot","Tender beef tendon, cabbage, bean sprouts and tofu in bonito-soy broth","牛すじ鍋","やわらかい牛すじ・キャベツ・もやし・豆腐のかつおだし鍋","牛筋火锅","软糯牛筋、卷心菜、豆芽和豆腐，鲣鱼酱油汤底"],
-["얼큰 꽃게탕",31000,0,2,"Spicy Blue Crab Stew","Blue crab, fish cake, tofu and vegetables in a spicy red broth","ワタリガニの辛口鍋","ワタリガニ・練り物・豆腐・野菜を唐辛子スープで煮込みました","辣味花蟹汤","花蟹（梭子蟹）、鱼饼、豆腐和蔬菜，辣汤炖煮"],
-["얼큰 차돌버섯전골",32000,0,2,"Spicy Beef Brisket & Mushroom Hot Pot","Thin-sliced beef brisket and mushrooms in a spicy broth","牛バラ肉ときのこの辛口鍋","薄切りの牛バラ肉ときのこの辛いスープ鍋","辣味肥牛菌菇火锅","薄切肥牛和菌菇，辣汤锅底"],
-["순살닭볶음탕",31000,0,2,"Spicy Braised Chicken (Boneless)","Boneless chicken in spicy gochujang sauce, with glass noodles and mushrooms","骨なしタットリタン","骨なし鶏肉の辛口コチュジャン煮込み。春雨・きのこ入り","无骨辣炖鸡块","无骨鸡肉，辣椒酱炖煮，配宽粉和菌菇"],
-["나가사끼 짬뽕탕",29000,0,1,"Nagasaki-Style Seafood Soup","White broth with beef brisket, mussels, squid, shrimp and vegetables; no noodles","長崎ちゃんぽん風スープ","牛バラ肉・ムール貝・イカ・エビ・野菜の白濁スープ。麺は入りません","长崎风味海鲜汤","白汤底，有肥牛、青口贝、鱿鱼、虾和蔬菜，不含面条"],
-["차돌된장술밥",29000,0,1,"Beef Brisket Soybean Paste Stew with Rice","Spicy doenjang (soybean paste) stew with beef brisket, tofu and zucchini; comes with rice","牛バラ肉のテンジャンチゲ","牛バラ肉・豆腐・ズッキーニ入りの辛口韓国味噌チゲ。ご飯付き","肥牛大酱汤（配米饭）","辣味大酱汤，有肥牛、豆腐和西葫芦，配米饭"],
-["맑은조개탕",28000,0,0,"Clear Clam & Mussel Soup","Clams and mussels in a light, clear garlic broth","ハマグリとムール貝の澄ましスープ","ハマグリとムール貝のあっさりスープ。にんにく風味","蛤蜊青口贝清汤","文蛤和青口贝，蒜香清汤"],
-["물떡 오뎅탕",28000,0,0,"Fish Cake Soup with Rice Cake Skewers","Fish cake and soft rice cake skewers in a bonito-soy broth","韓国おでん鍋（餅串入り）","練り物の串と棒餅（ムルトック）のかつおだし鍋","鱼饼汤（配年糕串）","鱼饼串和年糕串，鲣鱼酱油汤底"]
+["대창 곱도리탕",35000,1,2,"Spicy Boneless Chicken Stew with Beef Intestines","Boneless chicken thigh and Hanwoo (Korean beef) intestines stewed in a spicy gochujang (chili paste) broth, with glass noodles","牛ホルモンと鶏肉の旨辛鍋","骨なし鶏もも肉と韓牛の大腸（シマチョウ）のコチュジャン煮込み。春雨入り","牛大肠辣炖鸡","去骨鸡腿肉和韩牛大肠，韩式辣酱炖煮，加宽粉"],
+["통삼겹 김치찜",34000,1,1,"Braised Pork Belly with Kimchi","Thick-cut pork belly slow-braised with kimchi and tofu","豚バラ肉のキムチ煮込み","厚切り豚バラ肉・キムチ・豆腐のじっくり煮込み","泡菜炖五花肉","厚切五花肉与泡菜、豆腐慢炖"],
+["해물뚝배기",34000,1,2,"Spicy Seafood Hot Pot","Assorted seafood in a spicy broth, served in an earthenware pot","海鮮の旨辛土鍋","魚介の辛口スープ煮込み。土鍋でご提供","辣味海鲜砂锅","多种海鲜，辣汤炖煮，砂锅上桌"],
+["게살 계란누룽지탕",29000,1,0,"Crab Egg Drop Soup with Crispy Rice","Thick, savory soup with crab meat and egg, served with crispy rice","カニと卵のおこげスープ","カニのほぐし身とふんわり卵のとろみスープ。揚げたおこげ添え","蟹肉蛋花锅巴汤","蟹肉蛋花浓汤，配炸得酥脆的锅巴"],
+["스지전골",32000,1,0,"Beef Tendon Hot Pot","Tender beef tendon, napa cabbage, bean sprouts and tofu in a bonito-soy broth","牛すじ鍋","やわらかい牛すじ・白菜・もやし・豆腐のかつおだし鍋","牛筋锅","软糯牛筋、白菜、绿豆芽和豆腐，鲣鱼酱油汤底"],
+["얼큰 꽃게탕",31000,0,2,"Spicy Blue Crab Stew","Blue crab, Korean fish cake, tofu and vegetables in a spicy red broth","ワタリガニの旨辛鍋","ワタリガニ・魚の練り物（韓国おでん）・豆腐・野菜の辛口スープ煮込み","辣味梭子蟹汤","梭子蟹、鱼饼、豆腐和蔬菜，辣汤炖煮"],
+["얼큰 차돌버섯전골",32000,0,2,"Spicy Beef Brisket & Mushroom Hot Pot","Thinly sliced beef brisket and mushrooms in a spicy broth","牛バラ肉ときのこの旨辛鍋","薄切り牛バラ肉ときのこを辛口スープで","辣味肥牛菌菇锅","肥牛片和菌菇，辣汤锅底"],
+["순살닭볶음탕",31000,0,2,"Spicy Boneless Chicken Stew","Boneless chicken thigh stewed in a spicy gochujang (chili paste) broth, with glass noodles and mushrooms","骨なし鶏の旨辛煮込み（タットリタン）","骨なし鶏もも肉のコチュジャン煮込み。春雨・きのこ入り","无骨辣炖鸡","去骨鸡腿肉，韩式辣酱炖煮，加宽粉和菌菇"],
+["나가사끼 짬뽕탕",29000,0,1,"Nagasaki-Style Seafood & Beef Soup","Mussels, squid, shrimp, beef brisket and vegetables in a cloudy white, mildly spicy broth; no noodles","牛バラ肉と海鮮の長崎ちゃんぽん風スープ","ムール貝・イカ・エビ・牛バラ肉・野菜の白濁スープ。唐辛子でピリ辛、麺なし","长崎风味海鲜肥牛汤","白汤底，有青口贝、鱿鱼、虾、肥牛和蔬菜，微辣，不含面条"],
+["차돌된장술밥",29000,0,1,"Beef Brisket & Soybean Paste Stew with Rice","Mildly spicy doenjang (fermented soybean paste) stew with beef brisket, tofu and zucchini, served with rice","牛バラ肉のテンジャンチゲ","牛バラ肉・豆腐・ズッキーニ入りのピリ辛韓国味噌チゲ。ご飯付き","肥牛大酱汤（配米饭）","微辣大酱汤，有肥牛、豆腐和西葫芦"],
+["맑은조개탕",28000,0,0,"Clear Clam & Mussel Soup","Clams and mussels in a light, clear garlic broth","ハマグリとムール貝のあっさりスープ","ハマグリとムール貝の澄んだスープ。にんにく風味","文蛤青口贝清汤","文蛤和青口贝，蒜香清汤"],
+["물떡 오뎅탕",28000,0,0,"Fish Cake Soup with Rice Cake Skewers","Skewered Korean fish cake and chewy rice cakes in a bonito-soy broth","韓国おでん鍋（トック串入り）","魚の練り物の串と韓国餅（トック）の串のかつおだし鍋","鱼饼汤（配年糕串）","鱼饼串和年糕串，鲣鱼酱油汤底"]
 ]},
-{id:"dishes",en:"Sharing Plates",ja:"一品料理・おつまみ",zh:"料理·下酒菜",items:[
-["무뼈 국물닭발",32000,1,3,"Boneless Chicken Feet in Spicy Broth","Very spicy. With bean sprouts and quail eggs","骨なし鶏足の激辛スープ煮","とても辛い鶏の足（タッパル）。豆もやし・うずらの卵入り","无骨辣鸡爪（带汤）","非常辣，配黄豆芽和鹌鹑蛋"],
-["한우++육회",34000,0,0,"Hanwoo Beef Tartare (Yukhoe)","Raw top-grade (1++) Korean beef with sesame oil, Korean pear and egg yolk","韓牛ユッケ","最高等級（1++）の韓牛の生肉。ごま油風味、梨と卵黄添え","生拌韩牛（生牛肉）","顶级（1++）韩牛生牛肉，香油调味，配梨丝和蛋黄"],
-["새우오일파스타",29000,1,0,"Shrimp & Garlic Oil Pasta","Linguine with shrimp, garlic and olive oil","エビのオイルパスタ","エビとにんにくのオリーブオイルパスタ（リングイネ）","鲜虾蒜香橄榄油意面","扁意面配鲜虾、蒜片和橄榄油"],
-["봉골레술찜",29000,0,0,"White Wine Steamed Clams","Clams steamed in white wine with garlic and butter, with noodles","ハマグリの白ワイン蒸し","ハマグリを白ワイン・にんにく・バターで蒸しました。麺入り","白葡萄酒蒸文蛤","文蛤用白葡萄酒、蒜和黄油蒸煮，汤里有面条"],
-["매콤크림파스타",29000,0,1,"Spicy Cream Pasta","Bacon, broccoli and mushrooms in a cream sauce with chili oil","ピリ辛クリームパスタ","ベーコン・ブロッコリー・きのこのクリームパスタ。唐辛子オイルでピリ辛","香辣奶油意面","培根、西兰花和菌菇的奶油意面，加辣椒油提味"],
-["제철과일과 마스카포네",32000,1,0,"Seasonal Fruit & Mascarpone","Seasonal fruit with honey mascarpone, prosciutto and biscuits","季節のフルーツとマスカルポーネ","季節のフルーツ盛り合わせ。はちみつマスカルポーネ・生ハム・ビスケット添え","时令水果配马斯卡彭奶酪","时令水果拼盘，配蜂蜜马斯卡彭奶酪、生火腿和饼干"],
-["제육 두부김치",29000,0,1,"Tofu with Stir-fried Pork & Kimchi","Warm tofu served with spicy stir-fried pork and kimchi","豚キムチ炒めと豆腐","豚肉とキムチのピリ辛炒めを、温かい豆腐と一緒に","辣炒猪肉泡菜配豆腐","猪肉和泡菜辣炒，搭配热豆腐"],
-["모듬튀김 떡볶이",28000,0,2,"Tteokbokki with Assorted Tempura","Chewy rice cakes in sweet-spicy gochujang sauce, with Korean-style tempura","トッポッキと天ぷら盛り合わせ","甘辛いコチュジャンだれの餅炒めに、韓国式天ぷら（ティギム）の盛り合わせ","辣炒年糕配什锦炸物","甜辣酱炒年糕，配韩式什锦炸物"],
-["부추훈제오리",27000,0,0,"Smoked Duck with Garlic Chives","Stir-fried smoked duck with a seasoned garlic chive salad and honey mustard","スモーク鴨とニラ","スモーク鴨の炒め物に、ニラの和え物とハニーマスタードを添えて","熏鸭配凉拌韭菜","炒熏鸭肉，配凉拌韭菜和蜂蜜芥末酱"],
-["페퍼로니 치즈감자전",28000,0,0,"Pepperoni & Cheese Potato Pancake","Crispy shredded-potato pancake with pepperoni and melted cheese; garlic dip","ペパロニとチーズのじゃがいもチヂミ","細切りじゃがいものカリカリ焼きにペパロニとチーズ。ガーリックディップ付き","意式辣香肠芝士土豆饼","香脆土豆丝饼，加意式辣香肠和芝士，配蒜香蘸酱"],
-["감바스",29000,0,0,"Gambas al Ajillo (Garlic Shrimp)","Shrimp sizzled in garlic olive oil, served with baguette","エビのアヒージョ（ガンバス）","エビのにんにくオリーブオイル煮。バゲット付き","西班牙蒜香虾","鲜虾用蒜香橄榄油煮制，配法棍面包"]
+{id:"dishes",en:"Plates",ja:"一品料理",zh:"热菜·冷盘",items:[
+["무뼈 국물닭발",32000,1,3,"Boneless Chicken Feet in Very Spicy Broth","Served in broth with bean sprouts and quail eggs","骨なし鶏もみじ（鶏の足先）の激辛スープ煮","とても辛い韓国式の鶏もみじ（タッパル）。豆もやし・うずらの卵入り","无骨辣鸡爪（带汤）","非常辣，配黄豆芽和鹌鹑蛋"],
+["한우++육회",34000,0,0,"Hanwoo Beef Tartare (Yukhoe)","Raw Hanwoo (Korean beef, top grade 1++) with sesame oil, Korean pear and a raw egg yolk","韓牛ユッケ","最高等級（1++）の韓牛の生肉。ごま油風味、梨と卵黄添え","生拌韩牛（生牛肉）","顶级（1++）韩牛生牛肉，香油调味，配梨丝和生蛋黄"],
+["새우오일파스타",29000,1,0,"Shrimp Aglio e Olio Pasta","Linguine with shrimp, garlic and olive oil","エビのオイルパスタ","エビとにんにくのオリーブオイルパスタ（リングイネ）","鲜虾蒜香橄榄油意面","扁意面配鲜虾、蒜片和橄榄油"],
+["봉골레술찜",29000,0,0,"White Wine Steamed Clams with Noodles","Clams steamed in white wine, garlic and butter, with wheat noodles in the broth","ハマグリの白ワイン蒸し（中華麺入り）","ハマグリの白ワイン・にんにく・バター蒸し","白葡萄酒蒸文蛤（含面）","文蛤用白葡萄酒、蒜和黄油蒸煮，汤中有碱水面"],
+["매콤크림파스타",29000,0,1,"Chili Cream Pasta with Bacon","Bacon, broccoli and mushrooms in a cream sauce with chili oil","ベーコンときのこのピリ辛クリームパスタ","ベーコン・ブロッコリー・きのこのクリームパスタ。チリオイルでピリ辛","微辣培根奶油意面","培根、西兰花和菌菇的奶油意面，加辣椒油提味"],
+["제철과일과 마스카포네",32000,1,0,"Seasonal Fruit & Mascarpone","Seasonal fruit with honey mascarpone and crackers","季節のフルーツとマスカルポーネ","季節のフルーツ盛り合わせ。はちみつマスカルポーネ・クラッカー添え","时令水果配马斯卡彭芝士","时令水果拼盘，配蜂蜜马斯卡彭芝士和咸饼干"],
+["제육 두부김치",29000,0,1,"Tofu with Stir-Fried Pork & Kimchi","Warm tofu served with stir-fried pork and kimchi","豚キムチ炒めと豆腐","豚肉とキムチのピリ辛炒め。温かい豆腐添え","辣炒猪肉泡菜配豆腐","猪肉和泡菜辣炒，搭配热豆腐"],
+["모듬튀김 떡볶이",28000,0,2,"Tteokbokki with Assorted Fried Snacks","Chewy rice cakes in a sweet and spicy gochujang (chili paste) sauce, with fried dumplings, fried seaweed rolls (glass noodles wrapped in seaweed) and vegetable fritters","トッポッキと韓国風揚げ物の盛り合わせ","甘くて辛いコチュジャンだれで煮込んだ韓国餅（トック）。揚げ餃子・春雨の海苔巻き揚げ（キムマリ）・野菜のかき揚げ付き","辣炒年糕配什锦炸物","韩式甜辣酱炒年糕，配炸饺子、炸紫菜卷和炸蔬菜"],
+["부추훈제오리",27000,0,0,"Smoked Duck with Garlic Chives","Stir-fried smoked duck with a seasoned garlic chive salad and honey-mustard sauce","鴨のスモークとニラ","鴨のスモークの炒め物。ニラの和え物とハニーマスタード添え","熏鸭配凉拌韭菜","熏鸭肉炒蔬菜，配凉拌韭菜和蜂蜜芥末酱"],
+["페퍼로니 치즈감자전",28000,0,0,"Pepperoni & Cheese Potato Pancake","Crispy shredded-potato pancake with pepperoni and melted cheese, served with garlic dip","ペパロニとチーズのじゃがいもチヂミ","細切りじゃがいものカリカリ焼きにペパロニとチーズ。ガーリックディップ付き","意式辣香肠芝士土豆饼","香脆土豆丝饼，加意式辣香肠和芝士，配蒜香蘸酱"],
+["감바스",29000,0,0,"Gambas al Ajillo (Garlic Shrimp)","Shrimp sizzled in garlic and olive oil, served with baguette","エビのアヒージョ","エビのにんにくオリーブオイル煮。バゲット付き","西班牙蒜香虾","蒜香橄榄油煨虾，配法棍"]
 ]},
 {id:"fried",en:"Fried Dishes",ja:"揚げ物",zh:"炸物",items:[
-["산더미 탕수육",30000,1,0,"Sweet & Sour Pork (Tangsuyuk)","A mountain of crispy fried pork with sweet and sour sauce","山盛りタンスユク（韓国式酢豚）","カリッと揚げた豚肉を山盛りで。甘酢ソース付き","糖醋肉（超大份）","堆成小山的酥炸猪肉，配糖醋酱"],
-["칠리크림새우",31000,1,1,"Chili Cream Shrimp","Crispy fried shrimp in a creamy chili-mayo sauce, on lettuce","エビのチリマヨソース","揚げたエビをピリ辛のチリマヨソースで和え、レタスにのせました","甜辣奶油虾","炸虾裹上甜辣蛋黄酱，铺在生菜上"],
-["맥앤치즈&감자튀김",27000,0,0,"Mac & Cheese with Fries","Creamy macaroni with bacon and beef sauce, served with fries","マカロニ＆チーズとフライドポテト","ベーコンとビーフソース入りのクリーミーなマカロニ。フライドポテト添え","芝士通心粉配薯条","奶油通心粉加培根和牛肉酱，配薯条"],
-["윙봉&감자튀김",26000,0,0,"Chicken Wings with Fries","Fried wings and drumettes with fries and sweet chili dip","手羽先の唐揚げとフライドポテト","手羽先と手羽元。スイートチリソース付き","炸鸡翅配薯条","炸翅中、翅根和薯条，附甜辣酱"],
-["먹태&알새우칩",26000,0,0,"Dried Pollock & Shrimp Chips","Roasted dried pollock and shrimp chips with chili-mayo dip; a classic Korean bar snack","干しダラ（モクテ）とえびせん","あぶった干しスケトウダラとえびせん。青唐辛子マヨネーズ付き、韓国定番のおつまみ","烤明太鱼干配虾片","烤明太鱼干和虾片，蘸青辣椒蛋黄酱，韩国经典下酒小吃"],
-["케이준치킨샐러드",24000,0,0,"Cajun Chicken Salad","Crispy Cajun chicken tenders on greens with tomato and mustard dressing","ケイジャンチキンサラダ","カリカリのケイジャンチキンテンダーをのせたサラダ。マスタードドレッシング","卡真炸鸡柳沙拉","香脆卡真炸鸡柳配生菜和番茄，芥末酱汁"],
-["치즈볼&버터갈릭감튀",24000,0,0,"Cheese Balls & Butter Garlic Fries","Fried cream cheese balls and crinkle-cut fries; garlic dip","チーズボールとバターガーリックポテト","クリームチーズボールと波型フライドポテト。ガーリックディップ付き","芝士球配黄油蒜香薯条","炸奶油芝士球和波浪薯条，配蒜香蘸酱"],
-["후라이드오징어",32000,0,0,"Crispy Fried Squid","A whole squid, battered and fried, with lemon and spicy chili-mayo dip","イカの唐揚げ","イカ1杯を丸ごと揚げました。レモンとピリ辛チリマヨソース付き","酥炸鱿鱼","整只鱿鱼裹粉酥炸，配柠檬和甜辣蛋黄酱"],
-["닭껍질&똥집튀김",28000,0,0,"Fried Chicken Skin & Gizzards","Crispy fried chicken skin and chewy fried gizzards","鶏皮と砂肝の唐揚げ","カリカリの鶏皮とコリコリの砂肝","炸鸡皮·炸鸡胗","香脆炸鸡皮和有嚼劲的炸鸡胗"],
-["옛날통닭",29000,0,0,"Old-Fashioned Whole Fried Chicken","A whole chicken fried the classic Korean way, with shrimp chips","昔ながらの丸鶏フライドチキン","丸ごと1羽を韓国の昔ながらのスタイルで揚げました。えびせん添え","传统炸整鸡","整只鸡按韩国老式做法油炸，配虾片"]
+["산더미 탕수육",30000,1,0,"Sweet & Sour Pork (Tangsuyuk)","A mountain of crispy fried pork with sweet and sour sauce","山盛りタンスユク（韓国風酢豚）","カリッと揚げた豚肉の山盛り。甘酢あん付き","糖醋肉（超大份）","堆成小山的酥炸猪肉，配糖醋酱"],
+["칠리크림새우",31000,1,1,"Chili Cream Shrimp","Crispy fried shrimp in a creamy chili-mayo sauce, on lettuce","エビのチリマヨ和え","揚げたエビのピリ辛チリマヨ和え。レタス添え","甜辣蛋黄酱虾球","炸虾裹上甜辣蛋黄酱，铺在生菜上"],
+["맥앤치즈&감자튀김",27000,0,0,"Bacon & Beef Ragù Mac & Cheese with Fries","Creamy macaroni with bacon and beef ragù, topped with grated cheese, served with fries","ベーコンとミートソースのチーズマカロニとフライドポテト","ベーコンとミートソース入りのクリーミーなマカロニ、粉チーズがけ。フライドポテト添え","培根肉酱芝士通心粉配薯条","奶油通心粉加培根和牛肉酱，撒芝士碎，配薯条"],
+["윙봉&감자튀김",26000,0,0,"Chicken Wings with Fries","Fried wings and drumettes with fries and sweet chili dip","手羽先・手羽元の唐揚げとフライドポテト","手羽先と手羽元の唐揚げ。スイートチリソース付き","炸鸡翅配薯条","炸翅中、翅根和薯条，附甜辣蘸酱"],
+["먹태&알새우칩",26000,0,0,"Roasted Dried Pollock with Shrimp Chips","Roasted dried pollock and shrimp chips with green chili-mayo dip; a classic Korean bar snack","あぶり干しスケトウダラ（モクテ）とえびせん","あぶった干しスケトウダラとえびせん。青唐辛子マヨネーズ付き、韓国定番のおつまみ","烤明太鱼干配虾片","烤明太鱼干和虾片，蘸青辣椒蛋黄酱，韩国经典下酒小吃"],
+["케이준치킨샐러드",24000,0,0,"Cajun Chicken Salad","Crispy Cajun chicken tenders on mixed greens with tomato and Cajun mustard dressing","ケイジャンチキンサラダ","サクサクのケイジャンチキンテンダーをのせたサラダ。マスタードドレッシング","卡真（Cajun）风味炸鸡柳沙拉","香脆卡真风味炸鸡柳配生菜和番茄，黄芥末酱汁"],
+["치즈볼&버터갈릭감튀",24000,0,0,"Cheese Balls & Garlic Butter Fries","Fried cream cheese balls and seasoned crinkle-cut fries, served with garlic dip","チーズボールとバターガーリックポテト","クリームチーズボールと味付き波型フライドポテト。ガーリックディップ付き","芝士球配黄油蒜香薯条","炸奶油芝士球和调味波浪薯条，配蒜香蘸酱"],
+["후라이드오징어",32000,0,0,"Crispy Fried Squid","A whole squid, battered and fried, with lemon and chili-mayo dip","イカの唐揚げ","イカ1杯の丸ごと揚げ。レモンとチリマヨソース付き","酥炸鱿鱼","整只鱿鱼裹粉酥炸，配柠檬和甜辣蛋黄酱"],
+["닭껍질&똥집튀김",28000,0,0,"Fried Chicken Skin & Gizzards","Crispy fried chicken skin and fried gizzards","鶏皮と砂肝の唐揚げ","カリカリの鶏皮とコリコリの砂肝","炸鸡皮拼炸鸡胗","香脆炸鸡皮和有嚼劲的炸鸡胗"],
+["옛날통닭",29000,0,0,"Old-Fashioned Whole Fried Chicken","A whole chicken fried crisp, old-school Korean style, served with shrimp chips","昔ながらの丸鶏揚げ","丸ごと1羽をカリッと揚げた韓国の昔ながらのスタイル。えびせん添え","韩国老式炸全鸡","整只鸡按韩国老式做法炸至酥脆，配虾片"]
 ]},
-{id:"sides",en:"Sides & Desserts",ja:"サイド・デザート",zh:"小食·甜品",items:[
+{id:"sides",en:"Noodles, Rice & Desserts",ja:"小皿・〆・デザート",zh:"主食·小食·甜品",items:[
 ["스팸계란후라이",15000,0,0,"Spam & Fried Eggs","Pan-fried Spam and fried eggs, with ketchup","スパムと目玉焼き","焼いたスパムと目玉焼き。ケチャップ付き","午餐肉配煎蛋","香煎午餐肉和煎蛋，配番茄酱"],
-["눈꽃 꿀토마토",15000,0,0,"Snowy Honey Tomatoes","Tomatoes with honey under a snowfall of grated cheese","はちみつトマトの粉雪チーズがけ","トマトにはちみつをかけ、粉チーズを雪のように削りかけました","雪花芝士蜂蜜番茄","番茄淋上蜂蜜，撒上雪花般的芝士碎"],
-["해장해물라면",13000,0,2,"Spicy Seafood Ramyeon","Shin Ramyun noodles with mussels, shrimp and squid","海鮮辛ラーメン","辛ラーメンにムール貝・エビ・イカを加えた一杯","海鲜辛拉面","辛拉面加青口贝、虾和鱿鱼"],
+["눈꽃 꿀토마토",15000,0,0,"Snowy Honey Tomatoes","Tomatoes with honey under a snowfall of grated cheese","はちみつトマトの粉雪チーズがけ","はちみつをかけたトマトに、チーズを雪のように削りかけ","雪花芝士蜂蜜番茄","番茄淋上蜂蜜，撒上雪花般的芝士碎"],
+["해장해물라면",13000,0,2,"Spicy Seafood Ramyeon","Shin Ramyun instant noodles with mussels, shrimp and squid","海鮮入り辛（シン）ラーメン","韓国のインスタント麺「辛ラーメン」に、ムール貝・エビ・イカ入り","海鲜辛拉面","韩国方便面“辛拉面”，加青口贝、虾和鱿鱼"],
 ["김치볶음밥",13000,0,1,"Kimchi Fried Rice","Topped with a fried egg and seaweed flakes","キムチチャーハン","目玉焼きと韓国のりのせ","泡菜炒饭","配煎蛋和海苔碎"],
-["짜계치",12000,0,0,"Black Bean Noodles with Egg & Cheese","Chapagetti instant noodles topped with an egg and cheddar","チャパゲティの卵・チーズのせ","韓国のインスタントジャージャー麺に、卵とチェダーチーズ","炸酱方便面加蛋加芝士","韩国炸酱方便面，加鸡蛋和切达芝士"],
+["짜계치",12000,0,0,"Black Bean Sauce Noodles with Egg & Cheese","Chapagetti (Korean instant noodles in black bean sauce) topped with an egg and cheddar","チャパゲティの卵・チーズのせ","韓国のインスタントジャージャー麺に、卵とチェダーチーズ","芝士鸡蛋韩式炸酱方便面","韩国炸酱方便面，加鸡蛋和切达芝士"],
 ["요구르트 샤베트",12000,0,0,"Yogurt Sherbet","","ヨーグルトシャーベット","","酸奶雪葩",""],
 ["파인샤베트",10000,0,0,"Pineapple Sherbet","","パインシャーベット","","菠萝雪葩",""],
-["쿠앤크뻥스크림",10000,0,0,"Cookies & Cream Ice Cream","Ice cream with Oreo and crunchy Korean rice puffs","クッキー＆クリームアイス","アイスクリームにオレオと韓国のポンせんべいを添えて","奥利奥冰淇淋","冰淇淋配奥利奥和韩式米饼"]
+["쿠앤크뻥스크림",10000,0,0,"Cookies & Cream Ice Cream","Ice cream with Oreo cookies and crunchy Korean rice puffs","クッキー＆クリームアイス","アイスクリームにオレオと韓国のポンせんべい添え","奥利奥冰淇淋","冰淇淋配奥利奥和韩式爆米饼"]
 ]},
-{id:"extras",en:"Add-ons",ja:"追加メニュー",zh:"加点",small:1,sub:{en:"Add-ons only. Not available as a separate order.",ja:"追加専用メニューです。単品でのご注文はできません。",zh:"仅限加点，不可单独点餐。"},items:[
-["참치마요주먹밥",7000,0,0,"Tuna Mayo Rice Balls","Rice with tuna, mayo and seaweed flakes; mix and shape it yourself","ツナマヨおにぎり","ご飯にツナ・マヨネーズ・韓国のりをのせてお出しします。混ぜて握ってどうぞ","金枪鱼蛋黄酱饭团","米饭配金枪鱼、蛋黄酱和海苔碎，自己拌匀捏成饭团"],
-["사리류",3000,0,0,"Extra Noodles","Choose one: wide glass noodles, wheat noodles or instant ramyeon","麺の追加","幅広春雨・中華麺・インスタントラーメンから1つ","加面","宽粉、小麦面条、方便面任选一种"],
+{id:"extras",en:"Add-ons",ja:"追加メニュー",zh:"加点",small:1,sub:{en:"Order these with other dishes. They can't be ordered on their own.",ja:"他のお料理と一緒にご注文ください。こちらのみのご注文はできません。",zh:"请搭配其他菜品加点，不可单点。"},items:[
+["참치마요주먹밥",7000,0,0,"Make-Your-Own Tuna Mayo Rice Balls","Rice topped with tuna, mayo and seaweed flakes; mix and roll them yourself","セルフおにぎり（ツナマヨ）","ご飯にツナ・マヨネーズ・韓国のりのせ。混ぜて、お好みで握ってどうぞ","金枪鱼蛋黄酱饭团","米饭配金枪鱼、蛋黄酱和海苔碎，自己拌匀捏成饭团"],
+["사리류",3000,0,0,"Add Noodles","Choose one: wide glass noodles, Chinese-style wheat noodles or instant ramyeon","麺の追加","平打ち春雨・中華麺・インスタントラーメンからお選びください","加面·加粉","宽粉、碱水面、方便面任选一种"],
 ["공기밥",2000,0,0,"Steamed Rice","","ご飯","","米饭",""],
-["오뎅 추가",1000,0,0,"Extra Fish Cake Skewer","@each","練り物串の追加","@each","加鱼饼串","@each"],
-["물떡 추가",1000,0,0,"Extra Rice Cake Skewer","@each","餅串の追加","@each","加年糕串","@each"],
+["오뎅 추가",1000,0,0,"Extra Korean Fish Cake Skewer","@each","練り物串（韓国おでん）","@each","鱼饼串","@each"],
+["물떡 추가",1000,0,0,"Extra Rice Cake Skewer","@each","トック串（韓国の棒状の餅）","@each","年糕串","@each"],
 ["레몬 웨지",3500,0,0,"Lemon Wedges","","レモン（くし切り）","","柠檬角",""]
 ]},
 {id:"soju",en:"Soju & Beer",ja:"焼酎・ビール",zh:"烧酒·啤酒",small:1,items:[
 ["버드와이저 알루보틀",9000,1,0,"Budweiser (aluminum bottle)","","バドワイザー（アルミボトル）","","百威啤酒（铝瓶）",""],
 ["버드와이저 버켓세트(6병)",48000,1,0,"Budweiser Bucket (6 bottles)","","バドワイザー バケツセット（6本）","","百威啤酒冰桶（6瓶）",""],
-["카스",8000,0,0,"Cass","Korean lager","カス（CASS）","韓国のラガービール","Cass 凯狮啤酒","韩国拉格啤酒"],
-["참이슬",7000,0,0,"Chamisul","Soju","チャミスル","韓国焼酎（ソジュ）","Chamisul（真露）","烧酒"],
-["진로 / 진로골드",7000,0,0,"Jinro / Jinro Gold","Soju","ジンロ / ジンロゴールド","韓国焼酎（ソジュ）","Jinro（真露）/ Jinro Gold","烧酒"],
-["처음처럼 / 새로",7000,0,0,"Chum Churum / Saero","Soju","チョウムチョロム / セロ","韓国焼酎（ソジュ）","初饮初乐 / Saero","烧酒"],
-["새로 살구 / 다래 / 오미자",8000,0,0,"Saero Fruit Soju","Apricot, kiwi berry (darae) or omija berry","セロ フルーツ焼酎","あんず・サルナシ（タレ）・五味子（オミジャ）","Saero 果味烧酒","杏、软枣猕猴桃或五味子"],
+["카스",8000,0,0,"Cass","Korean lager","CASS（カス）","韓国のラガービール","Cass 凯狮啤酒","韩国拉格啤酒"],
+["참이슬",7000,0,0,"Chamisul","Soju","チャミスル","韓国焼酎（ソジュ）","真露 Chamisul","烧酒"],
+["진로 / 진로골드",7000,0,0,"Jinro / Jinro Gold","Soju","ジンロ / ジンロゴールド","韓国焼酎（ソジュ）","真露 Jinro / Jinro Gold","烧酒"],
+["처음처럼 / 새로",7000,0,0,"Chum Churum / Saero","Soju","チョウムチョロム / セロ","韓国焼酎（ソジュ）","初饮初乐 / Saero","烧酒，两款任选一种"],
+["새로 살구 / 다래 / 오미자",8000,0,0,"Saero Fruit Soju","Apricot, kiwi berry or omija (five-flavor berry)","セロ フルーツ焼酎","あんず・サルナシ・五味子（オミジャ）","Saero 果味烧酒","杏子、奇异莓或五味子，任选一种"],
 ["청하",8000,0,0,"Chungha","Light, chilled Korean rice wine","チョンハ（清河）","すっきりした韓国の清酒","清河","清爽的韩国清酒"],
-["별빛청하",9000,0,0,"Byeolbit Chungha","Sparkling rice wine","ピョルピッチョンハ","スパークリング清酒","星光清河","气泡清酒"],
+["별빛청하",9000,0,0,"Byeolbit Chungha","Sparkling rice wine","ピョルピッチョンハ","スパークリング清酒","星光清河","起泡清酒"],
 ["복분자",20000,0,0,"Bokbunja-ju","Korean black raspberry wine","ポップンジャ酒（覆盆子酒）","韓国の木いちご酒","覆盆子酒","韩国覆盆子果酒"],
-["연태고량주 中",25000,0,0,"Yantai Kaoliang (medium)","Chinese sorghum liquor","煙台高粱酒（中）","中国の高粱酒（白酒）","烟台高粱酒（中瓶）","白酒"],
-["화요25 / 일품진로",35000,0,0,"Hwayo 25 / Ilpoom Jinro","Premium distilled soju","ファヨ25 / イルプムジンロ","プレミアム蒸留焼酎","火尧25 / 一品真露","高级蒸馏烧酒"]
+["연태고량주 中",25000,0,0,"Yantai Kaoliang (250 ml)","Chinese sorghum liquor","煙台高粱酒（250ml）","中国の高粱酒（白酒）","烟台古酿（250ml）","白酒"],
+["화요25 / 일품진로",35000,0,0,"Hwayo 25 / Ilpoom Jinro","Premium distilled soju","ファヨ25 / イルプムジンロ","プレミアム韓国焼酎（蒸留式）","火尧 Hwayo 25 / 一品真露","高级蒸馏烧酒"]
 ]},
 {id:"highball",en:"Highballs & Soft Drinks",ja:"ハイボール・ソフトドリンク",zh:"嗨棒·饮料",small:1,items:[
-["하이볼",9900,0,0,"Highball","","ハイボール","","嗨棒",""],
+["하이볼",9900,0,0,"Highball","Japanese whisky and soda","ハイボール","ジャパニーズウイスキーのソーダ割り","嗨棒","日本威士忌加苏打水"],
 ["얼그레이 하이볼",9900,0,0,"Earl Grey Highball","","アールグレイハイボール","","伯爵茶嗨棒",""],
-["유자 하이볼",9900,0,0,"Yuja (Yuzu) Highball","","ゆずハイボール","","柚子嗨棒",""],
+["유자 하이볼",9900,0,0,"Yuzu (Yuja) Highball","","ゆずハイボール","","韩国柚子嗨棒",""],
 ["복분자 하이볼",9900,0,0,"Bokbunja Highball","Korean black raspberry","ポップンジャハイボール","韓国の木いちご","覆盆子嗨棒",""],
 ["피치트리 하이볼",9900,0,0,"Peachtree Highball","Peach liqueur","ピーチツリーハイボール","ピーチリキュール","蜜桃利口酒嗨棒",""],
-["허니자몽얼그레이 하이볼",9900,0,0,"Honey Grapefruit Earl Grey Highball","","ハニーグレープフルーツ・アールグレイハイボール","","蜂蜜西柚伯爵茶嗨棒",""],
-["논알콜 하이볼",9900,0,0,"Non-Alcoholic Highball","Yuja, grapefruit, Earl Grey or honey grapefruit","ノンアルコールハイボール","ゆず・グレープフルーツ・アールグレイ・ハニーグレープフルーツ","无酒精嗨棒","柚子、西柚、伯爵茶或蜂蜜西柚"],
+["허니자몽얼그레이 하이볼",9900,0,0,"Honey Grapefruit Earl Grey Highball","","ハニーグレープフルーツ＆アールグレイのハイボール","","蜂蜜西柚伯爵茶嗨棒",""],
+["논알콜 하이볼",9900,0,0,"Non-Alcoholic Highball","Choose one: yuzu, grapefruit, Earl Grey or honey grapefruit","ノンアルコールハイボール","ゆず・グレープフルーツ・アールグレイ・ハニーグレープフルーツ","无酒精嗨棒","韩国柚子、西柚、伯爵茶或蜂蜜西柚，任选一种"],
 ["컨디션스틱",3500,0,0,"Condition Stick","Hangover-relief jelly stick (green apple)","コンディションスティック","二日酔い対策のゼリースティック（青りんご味）","Condition 解酒棒","解酒果冻条（青苹果味）"],
 ["레드불",4000,0,0,"Red Bull","","レッドブル","","红牛",""],
-["코카콜라 / 제로콜라",3500,0,0,"Coca-Cola / Coke Zero","","コカ・コーラ / ゼロ","","可口可乐 / 零度可乐",""],
+["코카콜라 / 제로콜라",3500,0,0,"Coca-Cola / Coke Zero","","コカ・コーラ / コカ・コーラ ゼロ","","可口可乐 / 零度可乐",""],
 ["스프라이트",3500,0,0,"Sprite","","スプライト","","雪碧",""],
 ["갈아만든배",3500,0,0,"Crushed Pear Juice","Korean pear drink","すりおろし梨ジュース","韓国の梨ドリンク","韩国梨汁","果肉梨汁饮料"],
 ["토닉워터 / 홍차토닉",3500,0,0,"Tonic Water / Black Tea Tonic","","トニックウォーター / 紅茶トニック","","汤力水 / 红茶汤力水",""],
@@ -177,10 +184,10 @@ const MENU=[
 ["뵈브클리코",200000,0,0,"Veuve Clicquot","","ヴーヴ・クリコ","","凯歌香槟",""]]],
 ["Tequila",[
 ["호세쿠엘보",120000,0,0,"Jose Cuervo","","ホセ・クエルボ","","豪帅快活",""],
-["클라세아줄",650000,0,0,"Clase Azul","","クラセ・アスール","","Clase Azul",""]]],
+["클라세아줄",650000,0,0,"Clase Azul","","クラセ アスール","","Clase Azul",""]]],
 ["Whiskey",[
 ["맥캘란 12y",290000,0,0,"The Macallan 12","","ザ・マッカラン 12年","","麦卡伦 12年",""],
-["발베니 12y",280000,0,0,"The Balvenie 12","","バルヴェニー 12年","","百富 12年",""],
+["발베니 12y",280000,0,0,"The Balvenie 12","","ザ・バルヴェニー 12年","","百富 12年",""],
 ["글렌피딕 12y",250000,0,0,"Glenfiddich 12","","グレンフィディック 12年","","格兰菲迪 12年",""],
 ["글렌모렌지 12y",240000,0,0,"Glenmorangie 12","","グレンモーレンジィ 12年","","格兰杰 12年",""],
 ["조니워커 블랙",160000,0,0,"Johnnie Walker Black Label","","ジョニーウォーカー ブラックラベル","","尊尼获加黑牌",""],
@@ -189,6 +196,7 @@ const MENU=[
 ]}
 ];
 const I={en:4,ja:6,zh:8};
+const GL={"Champagne":{"en":"Sparkling & Champagne","ja":"スパークリング・シャンパン","zh":"香槟·起泡酒"},"Tequila":{"en":"Tequila","ja":"テキーラ","zh":"龙舌兰"},"Whiskey":{"en":"Whisky","ja":"ウイスキー","zh":"威士忌"}};
 const DRINK=["soju","highball","bottles"];
 let lang="en",tab="food";
 const $=id=>document.getElementById(id);
@@ -203,9 +211,10 @@ function render(){
   document.documentElement.lang=lang==="zh"?"zh-Hans":lang;
   $("note").innerHTML=`${esc(u.note)}<br>${esc(u.won)}`;
   $("foot").textContent=u.foot;$("tabFood").textContent=u.food;$("tabDrink").textContent=u.drink;
-  $("menu").innerHTML=MENU.filter(s=>DRINK.includes(s.id)===(tab==="drink")).map(s=>`<section id="${s.id}"><h2>${esc(s[lang])}</h2>${s.sub?`<p class="sn">${esc(s.sub[lang])}</p>`:""}${s.groups?s.groups.map(g=>`<h3>${g[0].toUpperCase()}</h3>${g[1].map(it=>row(it,1)).join("")}`).join(""):s.items.map(it=>row(it,s.small)).join("")}</section>`).join("");
+  $("menu").innerHTML=MENU.filter(s=>DRINK.includes(s.id)===(tab==="drink")).map(s=>`<section id="${s.id}"><h2>${esc(s[lang])}</h2>${s.sub?`<p class="sn">${esc(s.sub[lang])}</p>`:""}${s.groups?s.groups.map(g=>`<h3>${esc(GL[g[0]][lang].toUpperCase())}</h3>${g[1].map(it=>row(it,1)).join("")}`).join(""):s.items.map(it=>row(it,s.small)).join("")}</section>`).join("");
   document.querySelectorAll(".langs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+  drawNav();
 }
 let saved=null;try{saved=localStorage.getItem("dosan-lang")}catch(e){}
 const nav=(navigator.language||"en").toLowerCase();
@@ -213,6 +222,36 @@ lang=UI[saved]?saved:nav.startsWith("ja")?"ja":nav.startsWith("zh")?"zh":"en";
 document.querySelectorAll(".langs button").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.lang;try{localStorage.setItem("dosan-lang",lang)}catch(e){}render()}));
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;render();scrollTo(0,0)}));
 addEventListener("claude:export",e=>e.detail.setRows("#menu",MENU.flatMap(s=>(s.groups?s.groups.flatMap(g=>g[1]):s.items).map(it=>({Section:s[lang],Name:it[I[lang]],Korean:it[0],Price:"₩"+it[1].toLocaleString("en-US"),Note:it[I[lang]+1]==="@each"?UI[lang].each:it[I[lang]+1]})))));
+// ---- section shortcuts ----
+const SHORT={"stews": ["Stews &|Hot Pots", "鍋・|スープ", "汤锅"], "dishes": ["Plates", "一品料理", "热菜·|冷盘"], "fried": ["Fried|Dishes", "揚げ物", "炸物"], "sides": ["Noodles, Rice|& Desserts", "小皿・〆・|デザート", "主食·小食·|甜品"], "extras": ["Add-ons", "追加|メニュー", "加点"], "soju": ["Soju &|Beer", "焼酎・|ビール", "烧酒·|啤酒"], "highball": ["Highballs &|Soft Drinks", "ハイボール・|ソフトドリンク", "嗨棒·|饮料"], "bottles": ["Champagne &|Spirits", "シャンパン・|ボトル", "香槟·|洋酒"]}; // | = line break
+const LI={en:0,ja:1,zh:2},reduce=matchMedia("(prefers-reduced-motion:reduce)");
+const inTab=t=>MENU.filter(s=>DRINK.includes(s.id)===(t==="drink"));
+let cur="",hold=0;
+function drawNav(){
+  $("jump").innerHTML=inTab(tab).map(s=>`<button type="button" data-go="${s.id}">${esc(SHORT[s.id][LI[lang]]).replace("|","<br>")}</button>`).join("");
+  cur="";measure();spy();
+}
+function measure(){document.documentElement.style.setProperty("--off",document.querySelector(".bar").offsetHeight-12+"px")}
+function mark(id){
+  if(id===cur)return;cur=id;
+  document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id));
+  const j=$("jump"),b=j.querySelector("[aria-current=true]");
+  if(b)j.scrollTo({left:b.offsetLeft-(j.clientWidth-b.offsetWidth)/2});
+}
+function spy(){
+  if(Date.now()<hold)return;
+  const all=[...document.querySelectorAll("#menu section")],y=document.querySelector(".bar").offsetHeight+40;
+  let id=all[0].id;all.forEach(s=>{if(s.getBoundingClientRect().top<=y)id=s.id});
+  if(scrollY>0&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)id=all.at(-1).id;
+  mark(id);
+}
+function go(id){
+  hold=Date.now()+900;mark(id);
+  $(id).scrollIntoView({behavior:reduce.matches?"auto":"smooth"});
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+addEventListener("scroll",()=>requestAnimationFrame(spy),{passive:true});
+addEventListener("resize",measure);
 render();
 </script>
 </body>
