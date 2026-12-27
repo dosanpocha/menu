@@ -62,6 +62,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 section{padding-top:30px}
 h2{margin:0 0 6px;font-size:13px;color:var(--gold);letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--line)}
 h3{margin:20px 0 2px;font-size:11px;letter-spacing:.16em;color:var(--dim);font-weight:600}
+.end{margin:18px 0 0;font-size:15px;text-align:center}
 .sn{margin:8px 0 0;color:var(--dim);font-size:13px}
 .item{display:grid;grid-template-columns:1fr auto;column-gap:16px;padding:14px 0;border-bottom:1px solid #222}
 .t{font-size:17px;font-weight:600}
@@ -197,7 +198,7 @@ const MENU=[
 ["초코에몽",2000,0,0,"Choco Emong","Chocolate milk","チョコエモン","チョコレートミルク","Choco Emong","巧克力牛奶"],
 ["피크닉",1000,0,0,"Picnic","Korean fruit drink","ピクニック","韓国のフルーツ飲料","Picnic","韩国果味饮料"]
 ]},
-{id:"bottles",en:"Champagne & Spirits",ja:"シャンパン・ボトル",zh:"香槟·洋酒",small:1,groups:[
+{id:"bottles",en:"Champagne & Spirits",ja:"シャンパン・ボトル",zh:"香槟·洋酒",small:1,end:{en:"We have other premium bottles not listed here. Please ask our staff.",ja:"このほかにもプレミアムボトルをご用意しています。スタッフにお尋ねください。",zh:"另有更多高档酒水，欢迎咨询店员。"},groups:[
 ["Champagne",[
 ["샴페인 루이 페드리에",60000,0,0,"Louis Perdrier","","ルイ・ペルドリエ","","Louis Perdrier",""],
 ["샹동 가든 스프리츠",79000,1,0,"Chandon Garden Spritz","","シャンドン ガーデン スプリッツ","","夏桐 Garden Spritz",""],
@@ -234,7 +235,7 @@ function render(){
   document.documentElement.lang=lang==="zh"?"zh-Hans":lang;
   $("note").innerHTML=`${esc(u.note)}<br>${esc(u.won)}`;
   $("foot").textContent=u.foot;$("tabFood").textContent=u.food;$("tabDrink").textContent=u.drink;
-  $("menu").innerHTML=MENU.filter(s=>DRINK.includes(s.id)===(tab==="drink")).map(s=>`<section id="${s.id}"><h2>${esc(s[lang])}</h2>${s.sub?`<p class="sn">${esc(s.sub[lang])}</p>`:""}${s.groups?s.groups.map(g=>`<h3>${esc(GL[g[0]][lang].toUpperCase())}</h3>${g[1].map(it=>row(it,1)).join("")}`).join(""):s.items.map(it=>row(it,s.small)).join("")}</section>`).join("");
+  $("menu").innerHTML=MENU.filter(s=>DRINK.includes(s.id)===(tab==="drink")).map(s=>`<section id="${s.id}"><h2>${esc(s[lang])}</h2>${s.sub?`<p class="sn">${esc(s.sub[lang])}</p>`:""}${s.groups?s.groups.map(g=>`<h3>${esc(GL[g[0]][lang].toUpperCase())}</h3>${g[1].map(it=>row(it,1)).join("")}`).join(""):s.items.map(it=>row(it,s.small)).join("")}${s.end?`<p class="end">${esc(s.end[lang])}</p>`:""}</section>`).join("");
   document.querySelectorAll(".langs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
   drawNav();drawPick();
